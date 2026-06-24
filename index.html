@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>João Paiva — Software Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #0a0a0f;
+      --teal:    #00ffcc;
+      --pink:    #ff2d78;
+      --yellow:  #ffe600;
+      --purple:  #7b2fff;
+      --white:   #e8e8f0;
+      --dim:     #555577;
+      --pixel:   'Press Start 2P', monospace;
+      --mono:    'Share Tech Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.7;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* ========== CUSTOM CURSOR ========== */
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--teal);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      image-rendering: pixelated;
+      clip-path: polygon(0 0, 100% 0, 100% 60%, 60% 60%, 60% 100%, 0 100%);
+      transition: background 0.1s;
+    }
+    #cursor-trail {
+      position: fixed;
+      width: 6px; height: 6px;
+      background: var(--pink);
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      opacity: 0.6;
+      clip-path: polygon(0 0, 100% 0, 100% 60%, 60% 60%, 60% 100%, 0 100%);
+    }
+
+    /* ========== CUSTOM SCROLLBAR ========== */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: var(--purple); border-left: 2px solid var(--teal); }
+
+    /* ========== SCANLINES OVERLAY ========== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0,0,0,0.18) 3px,
+        rgba(0,0,0,0.18) 4px
+      );
+      pointer-events: none;
+      z-index: 9000;
+    }
+
+    /* ========== BOOT SCREEN ========== */
+    #boot {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 8000;
+      padding: 2rem;
+    }
+    #boot-text {
+      font-family: var(--pixel);
+      font-size: clamp(8px, 1.5vw, 13px);
+      color: var(--teal);
+      text-shadow: 0 0 10px var(--teal);
+      white-space: pre;
+      text-align: left;
+      line-height: 2;
+      max-width: 640px;
+      width: 100%;
+    }
+    #boot-bar-wrap {
+      margin-top: 2rem;
+      width: 320px;
+      height: 14px;
+      border: 2px solid var(--teal);
+      display: none;
+    }
+    #boot-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--purple), var(--teal));
+      transition: width 0.05s linear;
+      box-shadow: 0 0 12px var(--teal);
+    }
+    .boot-enter { animation: fadeUp 0.6s ease forwards; }
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ========== NAV ========== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(10,10,15,0.92);
+      border-bottom: 2px solid var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 2rem;
+      backdrop-filter: blur(4px);
+    }
+    .nav-logo {
+      font-family: var(--pixel);
+      font-size: 10px;
+      color: var(--teal);
+      text-shadow: 0 0 8px var(--teal);
+      letter-spacing: 1px;
+    }
+    .nav-logo span { color: var(--pink); }
+    .nav-links { display: flex; gap: 1rem; list-style: none; flex-wrap: wrap; }
+    .nav-links a {
+      font-family: var(--pixel);
+      font-size: 7px;
+      color: var(--white);
+      text-decoration: none;
+      padding: 6px 10px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      letter-spacing: 1px;
+    }
+    .nav-links a:hover {
+      color: var(--yellow);
+      border-color: var(--yellow);
+      text-shadow: 0 0 8px var(--yellow);
+      box-shadow: 0 0 8px rgba(255,230,0,0.3);
+    }
+
+    /* ========== SECTIONS ========== */
+    section {
+      padding: 6rem 2rem 4rem;
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .section-label {
+      font-family: var(--pixel);
+      font-size: 8px;
+      color: var(--pink);
+      text-shadow: 0 0 8px var(--pink);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--pink), transparent);
+    }
+
+    h2 {
+      font-family: var(--pixel);
+      font-size: clamp(14px, 3vw, 22px);
+      color: var(--white);
+      margin-bottom: 2rem;
+      text-shadow: 0 0 15px rgba(255,255,255,0.3);
+    }
+
+    .divider {
+      border: none;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--purple), var(--teal), transparent);
+      margin: 0;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* ========== HERO ========== */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 5rem;
+      max-width: 900px;
+    }
+    .hero-eyebrow {
+      font-family: var(--pixel);
+      font-size: 9px;
+      color: var(--teal);
+      letter-spacing: 4px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .blink {
+      display: inline-block;
+      width: 10px; height: 16px;
+      background: var(--teal);
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    h1 {
+      font-family: var(--pixel);
+      font-size: clamp(18px, 5vw, 48px);
+      line-height: 1.4;
+      margin-bottom: 1rem;
+    }
+    h1 .name-line1 { color: var(--white); }
+    h1 .name-line2 {
+      color: var(--teal);
+      text-shadow: 0 0 30px var(--teal), 0 0 60px rgba(0,255,204,0.3);
+      display: block;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--dim);
+      max-width: 540px;
+      margin-bottom: 2rem;
+      line-height: 1.8;
+    }
+    .hero-subtitle strong { color: var(--yellow); font-style: normal; }
+
+    .hero-badges { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .badge {
+      font-family: var(--pixel);
+      font-size: 7px;
+      padding: 6px 12px;
+      border: 1px solid;
+      letter-spacing: 1px;
+    }
+    .badge-teal  { color: var(--teal);   border-color: var(--teal);   box-shadow: inset 0 0 10px rgba(0,255,204,0.1); }
+    .badge-pink  { color: var(--pink);   border-color: var(--pink);   box-shadow: inset 0 0 10px rgba(255,45,120,0.1); }
+    .badge-yellow{ color: var(--yellow); border-color: var(--yellow); box-shadow: inset 0 0 10px rgba(255,230,0,0.1); }
+
+    .cta-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--pixel);
+      font-size: 8px;
+      padding: 12px 20px;
+      text-decoration: none;
+      letter-spacing: 1px;
+      cursor: none;
+      transition: all 0.15s;
+      position: relative;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: var(--teal);
+      color: var(--black);
+      box-shadow: 4px 4px 0 var(--purple);
+    }
+    .btn-primary:hover {
+      transform: translate(-2px,-2px);
+      box-shadow: 6px 6px 0 var(--purple);
+    }
+    .btn-outline {
+      border: 2px solid var(--pink);
+      color: var(--pink);
+      box-shadow: 4px 4px 0 rgba(255,45,120,0.3);
+    }
+    .btn-outline:hover {
+      background: var(--pink);
+      color: var(--black);
+      transform: translate(-2px,-2px);
+    }
+
+    /* ========== ABOUT ========== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .about-text { color: var(--white); line-height: 1.9; }
+    .about-text p { margin-bottom: 1rem; }
+    .about-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #222;
+      padding-bottom: 0.75rem;
+    }
+    .stat-label { font-size: 12px; color: var(--dim); }
+    .stat-value {
+      font-family: var(--pixel);
+      font-size: 11px;
+      color: var(--yellow);
+      text-shadow: 0 0 8px rgba(255,230,0,0.5);
+    }
+
+    /* ========== SKILLS ========== */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+    .skill-group {
+      border: 1px solid #222;
+      padding: 1.25rem;
+      position: relative;
+      background: rgba(123,47,255,0.04);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .skill-group:hover {
+      border-color: var(--teal);
+      box-shadow: 0 0 20px rgba(0,255,204,0.1);
+    }
+    .skill-group-title {
+      font-family: var(--pixel);
+      font-size: 8px;
+      color: var(--teal);
+      margin-bottom: 1rem;
+      letter-spacing: 1px;
+    }
+    .skill-list { list-style: none; }
+    .skill-list li {
+      font-size: 13px;
+      color: var(--white);
+      padding: 3px 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .skill-list li::before {
+      content: '▸';
+      color: var(--pink);
+      font-size: 10px;
+    }
+
+    /* Skill bars */
+    .skill-bar-row { margin-bottom: 0.75rem; }
+    .skill-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .skill-bar-pct { color: var(--teal); font-size: 11px; }
+    .skill-bar-track {
+      height: 6px;
+      background: #1a1a2e;
+      border: 1px solid #333;
+      overflow: hidden;
+    }
+    .skill-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple), var(--teal));
+      box-shadow: 0 0 8px var(--teal);
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ========== EXPERIENCE ========== */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--teal), var(--purple), transparent);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2.5rem;
+      padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+      border: 1px solid #1e1e2e;
+      background: rgba(10,10,20,0.5);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .timeline-item:hover {
+      border-color: var(--purple);
+      box-shadow: 0 0 20px rgba(123,47,255,0.15);
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.45rem;
+      top: 1.5rem;
+      width: 10px; height: 10px;
+      border: 2px solid var(--teal);
+      background: var(--black);
+      box-shadow: 0 0 8px var(--teal);
+    }
+    .job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .job-title {
+      font-family: var(--pixel);
+      font-size: 9px;
+      color: var(--white);
+      letter-spacing: 1px;
+    }
+    .job-date {
+      font-family: var(--pixel);
+      font-size: 7px;
+      color: var(--pink);
+      text-shadow: 0 0 6px var(--pink);
+    }
+    .job-company {
+      font-size: 13px;
+      color: var(--teal);
+      margin-bottom: 0.75rem;
+    }
+    .job-desc { color: var(--dim); font-size: 13px; line-height: 1.8; }
+    .job-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border: 1px solid #333;
+      color: var(--dim);
+    }
+
+    /* ========== PROJECTS ========== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    .project-card {
+      border: 1px solid #222;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      background: rgba(0,0,0,0.3);
+      transition: all 0.2s;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--teal));
+    }
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--teal);
+      box-shadow: 0 8px 30px rgba(0,255,204,0.1);
+    }
+    .project-card:hover::before {
+      box-shadow: 0 0 15px var(--teal);
+    }
+    .project-name {
+      font-family: var(--pixel);
+      font-size: 9px;
+      color: var(--white);
+      margin-bottom: 0.75rem;
+      letter-spacing: 1px;
+    }
+    .project-desc { color: var(--dim); font-size: 13px; line-height: 1.7; margin-bottom: 1rem; }
+    .project-link {
+      font-family: var(--pixel);
+      font-size: 7px;
+      color: var(--teal);
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: text-shadow 0.2s;
+    }
+    .project-link:hover { text-shadow: 0 0 10px var(--teal); }
+    .project-link::after { content: ' →'; }
+
+    /* ========== CONTACT ========== */
+    .contact-box {
+      border: 2px solid var(--teal);
+      padding: 2.5rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0,255,204,0.1), inset 0 0 40px rgba(0,255,204,0.03);
+    }
+    .contact-box::before {
+      content: '[ CONTACT ]';
+      font-family: var(--pixel);
+      font-size: 7px;
+      color: var(--teal);
+      position: absolute;
+      top: -10px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--black);
+      padding: 0 1rem;
+      letter-spacing: 3px;
+    }
+    .contact-intro { color: var(--dim); font-size: 14px; margin-bottom: 2rem; }
+    .contact-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+    .contact-link {
+      font-family: var(--pixel);
+      font-size: 8px;
+      color: var(--white);
+      text-decoration: none;
+      padding: 10px 18px;
+      border: 1px solid #333;
+      letter-spacing: 1px;
+      transition: all 0.15s;
+    }
+    .contact-link:hover {
+      color: var(--yellow);
+      border-color: var(--yellow);
+      text-shadow: 0 0 10px var(--yellow);
+      box-shadow: 0 0 15px rgba(255,230,0,0.2);
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid #1a1a2a;
+      font-family: var(--pixel);
+      font-size: 7px;
+      color: var(--dim);
+      letter-spacing: 2px;
+    }
+    footer span { color: var(--pink); }
+
+    /* ========== REVEAL ANIMATION ========== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 600px) {
+      .about-grid { grid-template-columns: 1fr; }
+      nav { padding: 0.75rem 1rem; }
+      .nav-links { gap: 0.5rem; }
+      .nav-links a { font-size: 6px; padding: 5px 7px; }
+      section { padding: 5rem 1rem 3rem; }
+      h1 { font-size: clamp(16px, 8vw, 28px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div id="boot-text"></div>
+  <div id="boot-bar-wrap"><div id="boot-bar"></div></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">JOÃO_<span>PAIVA</span>.dev</div>
+  <ul class="nav-links">
+    <li><a href="#about">ABOUT</a></li>
+    <li><a href="#skills">SKILLS</a></li>
+    <li><a href="#experience">EXP</a></li>
+    <li><a href="#projects">PROJECTS</a></li>
+    <li><a href="#contact">CONTACT</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow">
+    <span>// INITIALIZING PORTFOLIO</span>
+    <span class="blink"></span>
+  </div>
+  <h1>
+    <span class="name-line1">Hi, I'm</span>
+    <span class="name-line2">João Paiva</span>
+  </h1>
+  <p class="hero-subtitle">
+    Software Engineer at <strong>Leica Portugal</strong>, building WPF apps,
+    MSSQL databases, and computer vision systems that keep the production line running.
+  </p>
+  <div class="hero-badges">
+    <span class="badge badge-teal">C# / WPF</span>
+    <span class="badge badge-pink">MSSQL</span>
+    <span class="badge badge-yellow">PYTHON / CV</span>
+  </div>
+  <div class="cta-row">
+    <a href="#contact" class="btn btn-primary">GET IN TOUCH</a>
+    <a href="#projects" class="btn btn-outline">SEE MY WORK</a>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">// 001 — ABOUT</div>
+  <h2>A bit about me</h2>
+  <div class="about-grid reveal">
+    <div class="about-text">
+      <p>
+        I'm a software engineer based in <strong style="color:var(--teal)">Famalicão, Braga, Portugal</strong>,
+        currently working at Leica Portugal.
+      </p>
+      <p>
+        My day-to-day spans <strong style="color:var(--pink)">WPF / C# desktop apps</strong> for production line support,
+        designing and managing <strong style="color:var(--pink)">MSSQL databases</strong>,
+        building <strong style="color:var(--pink)">computer vision</strong> pipelines in Python,
+        and handling IT helpdesk for the team.
+      </p>
+      <p>
+        I'm 26 years old and enjoy working close to the hardware — where software meets the real world.
+      </p>
+    </div>
+    <div class="about-stats">
+      <div class="stat-row">
+        <span class="stat-label">Location</span>
+        <span class="stat-value">Famalicão, PT 🇵🇹</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Age</span>
+        <span class="stat-value">26</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Current role</span>
+        <span class="stat-value" style="color:var(--teal)">Leica Portugal</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Main stack</span>
+        <span class="stat-value">C# / Python / SQL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">// 002 — SKILLS</div>
+  <h2>What I work with</h2>
+
+  <div class="skills-grid reveal">
+    <div class="skill-group">
+      <div class="skill-group-title">⬡ LANGUAGES</div>
+      <ul class="skill-list">
+        <li>C#</li>
+        <li>Python</li>
+        <li>SQL</li>
+        <li>C</li>
+        <li>C++</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-title">⬡ DESKTOP / UI</div>
+      <ul class="skill-list">
+        <li>WPF</li>
+        <li>.NET Framework</li>
+        <li>XAML</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-title">⬡ DATA</div>
+      <ul class="skill-list">
+        <li>Microsoft SQL Server</li>
+        <li>Database Design</li>
+        <li>T-SQL</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-title">⬡ OTHER</div>
+      <ul class="skill-list">
+        <li>Computer Vision</li>
+        <li>OpenCV / Python</li>
+        <li>IT Helpdesk</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:2rem;" class="reveal">
+    <div class="skill-group" style="max-width:600px;">
+      <div class="skill-group-title">⬡ PROFICIENCY</div>
+      <div style="margin-top:0.5rem;">
+        <div class="skill-bar-row">
+          <div class="skill-bar-label"><span>C# / WPF</span><span class="skill-bar-pct">85%</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+        </div>
+        <div class="skill-bar-row">
+          <div class="skill-bar-label"><span>MSSQL / T-SQL</span><span class="skill-bar-pct">85%</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+        </div>
+        <div class="skill-bar-row">
+          <div class="skill-bar-label"><span>Python / Computer Vision</span><span class="skill-bar-pct">75%</span></div>
+          <div class="skill-bar-track"><div class="skill-bar-fill" data-width="75"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">// 003 — EXPERIENCE</div>
+  <h2>Where I've worked</h2>
+  <div class="timeline reveal">
+
+    <div class="timeline-item">
+      <div class="job-header">
+        <span class="job-title">Software Engineer</span>             
+        <span class="job-date">2023-PRESENT</span>
+      </div>
+      <div class="job-company">LEICA - Aparelhos Óticos de Precisão, S.A. · Famalicão, PT</div>
+      <p class="job-desc">
+        Building WPF / C# desktop applications to support and automate the production line.
+        Designing and maintaining all MSSQL databases and their relationships.
+        Developing computer vision applications in Python for quality control and process automation.
+        Providing IT helpdesk support for the team.
+      </p>
+      <div class="job-tags">
+        <span class="tag">C#</span>
+        <span class="tag">WPF</span>
+        <span class="tag">MSSQL</span>
+        <span class="tag">Python</span>
+        <span class="tag">Computer Vision</span>
+        <span class="tag">OpenCV</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">// 004 — PROJECTS</div>
+  <h2>Things I've built</h2>
+  <div class="projects-grid reveal">
+
+    <div class="project-card" style="grid-column: 1 / -1; text-align:center; padding: 3rem;">
+      <div class="project-name" style="color:var(--dim); margin-bottom:1rem;">// COMING SOON</div>
+      <p class="project-desc" style="max-width:400px; margin: 0 auto;">
+        Projects will appear here as I build them out.
+        Most of my current work is internal to Leica Portugal.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">// 005 — CONTACT</div>
+  <h2>Let's work together</h2>
+  <div class="contact-box reveal">
+    <p class="contact-intro">
+      Feel free to reach out — whether it's about work, a project, or just to say hi.
+    </p>
+    <div class="contact-links">
+      <a href="https://github.com/eloquencio" class="contact-link">⌥ GITHUB</a>
+      <a href="https://linkedin.com/in/joao-nuno-paiva" class="contact-link">⊕ LINKEDIN</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Crafted with ♥ by <span>João Paiva</span> · <span id="year"></span></p>
+</footer>
+
+<script>
+  // ── BOOT SEQUENCE ──
+  const bootLines = [
+    'BIOS v2.1.0 — PERSONAL PORTFOLIO OS',
+    '',
+    'Initializing memory banks... OK',
+    'Loading personality modules... OK',
+    'Mounting skills partition............. OK',
+    'Compiling experience stack........... OK',
+    'Starting web server.................. OK',
+    '',
+    '> Welcome to joaopaiva.dev',
+    '> Press any key or wait...',
+  ];
+  
+  const bootEl = document.getElementById('boot-text');
+  const bootBarWrap = document.getElementById('boot-bar-wrap');
+  const bootBar = document.getElementById('boot-bar');
+  const bootScreen = document.getElementById('boot');
+
+  let lineIdx = 0, charIdx = 0, output = '';
+  
+  function typeLine() {
+    if (lineIdx >= bootLines.length) {
+      bootBarWrap.style.display = 'block';
+      let pct = 0;
+      const fill = setInterval(() => {
+        pct += 2;
+        bootBar.style.width = pct + '%';
+        if (pct >= 100) {
+          clearInterval(fill);
+          setTimeout(dismissBoot, 400);
+        }
+      }, 18);
+      return;
+    }
+    const line = bootLines[lineIdx];
+    if (charIdx < line.length) {
+      output += line[charIdx];
+      charIdx++;
+      bootEl.textContent = output;
+      setTimeout(typeLine, line.startsWith('>') ? 30 : 18);
+    } else {
+      output += '\n';
+      bootEl.textContent = output;
+      lineIdx++;
+      charIdx = 0;
+      setTimeout(typeLine, line === '' ? 60 : 120);
+    }
+  }
+
+  function dismissBoot() {
+    bootScreen.style.transition = 'opacity 0.5s ease';
+    bootScreen.style.opacity = '0';
+    setTimeout(() => { bootScreen.style.display = 'none'; }, 500);
+  }
+
+  document.addEventListener('keydown', () => { if (bootScreen.style.display !== 'none') dismissBoot(); }, { once: true });
+  document.addEventListener('click', () => { if (bootScreen.style.display !== 'none') dismissBoot(); }, { once: true });
+
+  typeLine();
+
+  // ── CURSOR ──
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('cursor-trail');
+  let tx = 0, ty = 0, cx = 0, cy = 0;
+
+  document.addEventListener('mousemove', e => {
+    cx = e.clientX; cy = e.clientY;
+    cursor.style.left = cx + 'px';
+    cursor.style.top  = cy + 'px';
+  });
+
+  function animTrail() {
+    tx += (cx - tx) * 0.25;
+    ty += (cy - ty) * 0.25;
+    trail.style.left = tx + 'px';
+    trail.style.top  = ty + 'px';
+    requestAnimationFrame(animTrail);
+  }
+  animTrail();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.background = 'var(--yellow)'; cursor.style.transform = 'translate(-50%,-50%) scale(1.5)'; });
+    el.addEventListener('mouseleave', () => { cursor.style.background = 'var(--teal)'; cursor.style.transform = 'translate(-50%,-50%) scale(1)'; });
+  });
+
+  // ── SCROLL REVEAL ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── SKILL BARS ──
+  const barObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.skill-group').forEach(el => barObserver.observe(el));
+
+  // ── YEAR ──
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
